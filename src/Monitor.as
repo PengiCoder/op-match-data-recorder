@@ -301,7 +301,10 @@ class RaceMonitor {
         UI::AlignTextToFramePadding();
         UI::Text("Current State: " + tostring(currState));
         UI::AlignTextToFramePadding();
-        UI::Text("ECM ID: " + matchId);
+        string matchLabel = matchId;
+        if (matchLabel.Length == 0) matchLabel = "(none)";
+        UI::Text("Match ID: " + matchLabel);
+        UI::TextWrapped("Endpoint: " + Setting_PlayerRoundFullDataUrl);
         DrawStopMonitoringButton();
     }
 }

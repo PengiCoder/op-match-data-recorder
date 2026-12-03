@@ -77,7 +77,7 @@ void RenderMenu() {
 void RenderInterface() {
     if (!g_Window) return;
     auto app = GetApp();
-    UI::SetNextWindowSize(400, 300, UI::Cond::FirstUseEver);
+    UI::SetNextWindowSize(440, 380, UI::Cond::FirstUseEver);
     if (UI::Begin(PluginName, g_Window)) {
         DrawLogo();
         UI::PushItemWidth(Math::Max(UI::GetContentRegionAvail().x * .3, 100));
@@ -132,14 +132,14 @@ string m_matchId_apiKey;
 string matchId;
 string apiKey;
 bool validMIdApiKeyInput = false;
-string midApiKeyError = "Empty Input. Please paste API Key";
+string midApiKeyError = "Empty input. Paste 'matchId_apiKey', or just the API key.";
 string last_matchId_apiKey;
 
 void DrawNoMonitor() {
     UI::Text("Not currently monitoring.");
     UI::Separator();
     bool changed;
-    m_matchId_apiKey = UI::InputText("Paste API Key", m_matchId_apiKey, changed, UI::InputTextFlags::Password);
+    m_matchId_apiKey = UI::InputText("Match ID + API Key", m_matchId_apiKey, changed, UI::InputTextFlags::Password);
     bool useLast = false;
     if (last_matchId_apiKey.Length > 0) {
         UI::SameLine();
@@ -155,6 +155,7 @@ void DrawNoMonitor() {
     if (!validMIdApiKeyInput) {
         UI::TextWrapped("\\$f80 " + Icons::ExclamationTriangle + "\\$z " + midApiKeyError);
     }
+    UI::TextWrapped("Format: matchId_apiKey. If your API has no match ID, paste just the API key. Endpoints, headers and method are in the plugin settings.");
     UI::Separator();
     UI::BeginDisabled(!validMIdApiKeyInput || !IsInServer());
     if (UI::Button("Start Monitoring")) {
@@ -172,15 +173,29 @@ void DrawNoMonitor() {
 }
 
 void TryParseMIdApiKey() {
-    auto parts = m_matchId_apiKey.Split("_");
-    if (parts.Length == 2) {
-        matchId = parts[0];
-        apiKey = parts[1];
-        validMIdApiKeyInput = true;
-        midApiKeyError = "";
-    } else {
+    string input = m_matchId_apiKey.Trim();
+    matchId = "";
+    apiKey = "";
+    if (input.Length == 0) {
         validMIdApiKeyInput = false;
-        midApiKeyError = "Invalid input. Expected 1 underscore but found " + (int(parts.Length) - 1);
+        midApiKeyError = "Empty input. Paste 'matchId_apiKey', or just the API key.";
+        return;
+    }
+    auto parts = input.Split("_");
+    if (parts.Length == 1) {
+        apiKey = parts[0].Trim();
+    } else {
+        matchId = parts[0].Trim();
+        for (uint i = 1; i < parts.Length; i++) {
+            if (i > 1) apiKey += "_";
+            apiKey += parts[i];
+        }
+        apiKey = apiKey.Trim();
+    }
+    validMIdApiKeyInput = apiKey.Length > 0;
+    midApiKeyError = "";
+    if (!validMIdApiKeyInput) {
+        midApiKeyError = "No API key found. Use 'matchId_apiKey' or paste the API key alone.";
     }
 }
 
