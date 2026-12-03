@@ -41,16 +41,16 @@ jobs:
         # DevTrace.as is dev-only: every call into it is inside #if DEV.
         run: |
           mkdir -p build
-          zip -r build/ecircuitmaniadata.zip src/ vendor/ info.toml -x src/DevTrace.as
-          mv build/ecircuitmaniadata.zip build/ecircuitmaniadata.op
+          zip -r build/match-data-recorder.zip src/ vendor/ info.toml -x src/DevTrace.as
+          mv build/match-data-recorder.zip build/match-data-recorder.op
       
       - name: Create Release
         if: steps.check_tag.outputs.exists == 'false'
         uses: softprops/action-gh-release@v1
         with:
           tag_name: ${{ steps.get_version.outputs.tag }}
-          name: eCircuitMania Match Data ${{ steps.get_version.outputs.version }}
-          files: build/ecircuitmaniadata.op
+          name: Match Data Recorder ${{ steps.get_version.outputs.version }}
+          files: build/match-data-recorder.op
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
